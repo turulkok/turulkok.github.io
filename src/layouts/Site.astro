@@ -1,0 +1,106 @@
+---
+import "@fontsource-variable/manrope";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/instrument-serif/latin-ext-400-italic.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import manropeLatin from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
+import manropeExtended from "@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2?url";
+import "../styles/site.css";
+import { name, copy, type Locale } from "../content/copy";
+import { contacts, education, experience, location } from "../content/public";
+import { contactUrl, externalUrl, type AcademicReference } from "../content/model";
+import { isReview } from "../content/site";
+
+interface Props {
+  locale: Locale;
+  paths: Record<Locale, string>;
+  title?: string;
+  description?: string;
+  error?: boolean;
+  reference?: AcademicReference;
+  researchLabel?: string;
+}
+const { locale, paths, title, description = copy[locale].description, error = false, reference, researchLabel } = Astro.props;
+const t = copy[locale];
+const pageTitle = `${title ?? t.role} · ${name}`;
+const indexable = Boolean(Astro.site && !isReview && !error);
+const urls = indexable && Astro.site ? { en: new URL(paths.en, Astro.site), tr: new URL(paths.tr, Astro.site) } : undefined;
+const social = urls && new URL("/social.png", urls.en);
+const completedStudies = education.filter(({approved, value}) => approved && value.status === "completed");
+const siteSchema = urls && !title && {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Person", "@id": `${Astro.site}#person`, name, jobTitle: t.role, url: urls.en.href,
+      sameAs: contacts.filter((contact) => contact.approved && contact.value.url.startsWith("https:")).map((contact) => contactUrl(contact.value.url)),
+      email: contacts.find(({approved, value}) => approved && value.kind === "email")?.value.url,
+      homeLocation: { "@type": "Place", name: location[locale] },
+      hasOccupation: experience.filter(({approved}) => approved).map(({value, startYear}) => ({
+        "@type": "Role",
+        startDate: startYear,
+        hasOccupation: { "@type": "Occupation", name: value[locale].title },
+      })),
+      knowsAbout: t.serviceItems.map(({title}) => title),
+      alumniOf: completedStudies.map(({value}) => ({ "@type": "CollegeOrUniversity", name: value.institution[locale] })),
+      hasCredential: completedStudies.map(({value}) => ({ "@type": "EducationalOccupationalCredential", name: value.title[locale] })),
+    },
+    { "@type": "WebSite", "@id": `${Astro.site}#website`, name, url: urls.en.href, inLanguage: ["en", "tr"], author: { "@id": `${Astro.site}#person` } },
+  ],
+};
+const pageSchema = urls && title && {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": urls[locale].href,
+  name: title,
+  description,
+  inLanguage: locale,
+  isPartOf: { "@id": `${Astro.site}#website` },
+  keywords: researchLabel,
+  citation: reference && {
+    "@type": "ScholarlyArticle",
+    name: reference.title,
+    datePublished: reference.date,
+    url: reference.url && externalUrl(reference.url),
+    author: { "@type": "Person", name: reference.author, affiliation: { "@type": "CollegeOrUniversity", name: reference.institution } },
+  },
+};
+const structuredData = siteSchema || pageSchema;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101716" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={manropeExtended} as="font" type="font/woff2" crossorigin="anonymous" />
+    {!indexable && <meta name="robots" content="noindex,nofollow" />}
+    {urls && <>
+      <link rel="canonical" href={urls[locale].href} />
+      <link rel="alternate" hreflang="en" href={urls.en.href} />
+      <link rel="alternate" hreflang="tr" href={urls.tr.href} />
+      <link rel="alternate" hreflang="x-default" href={urls.en.href} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content={name} />
+      <meta property="og:url" content={urls[locale].href} />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={description} />
+      <meta property="og:locale" content={locale === "en" ? "en_US" : "tr_TR"} />
+      <meta property="og:locale:alternate" content={locale === "en" ? "tr_TR" : "en_US"} />
+      <meta property="og:image" content={social?.href} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={name} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={pageTitle} />
+      <meta name="twitter:description" content={description} />
+    </>}
+    {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <slot />
+  </body>
+</html>

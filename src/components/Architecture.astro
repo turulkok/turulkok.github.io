@@ -1,0 +1,30 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import type { Locale } from "../content/copy";
+import type { Diagram } from "../content/model";
+import { projectLabels } from "../content/project-labels";
+
+interface Props { locale: Locale; diagram: Diagram }
+const { locale, diagram } = Astro.props;
+const labels = projectLabels[locale];
+for (const node of diagram.nodes) {
+  if (node.next.some((target) => !Number.isInteger(target) || !diagram.nodes[target - 1])) {
+    throw new Error("Architecture diagram references an unknown node.");
+  }
+}
+---
+<figure class="architecture" aria-labelledby="architecture-title">
+  <figcaption>{diagram.description[locale]}</figcaption>
+  <ol class="architecture-grid" role="list" style={`--diagram-nodes: ${diagram.nodes.length}`}>
+    {diagram.nodes.map((node, index) => <li class="diagram-node" data-kind={node.kind}>
+      <p class="diagram-kind"><span>{String(index + 1).padStart(2, "0")}</span> {labels[node.kind]}</p>
+      <strong>{node.label[locale]}</strong>
+      {node.next.length > 0 && <ul class="diagram-next" aria-label={labels.connects}>
+        {node.next.map((target) => <li>
+          <ArrowRight size={14} aria-hidden="true" />
+          <span>{String(target).padStart(2, "0")} {diagram.nodes[target - 1].label[locale]}</span>
+        </li>)}
+      </ul>}
+    </li>)}
+  </ol>
+</figure>

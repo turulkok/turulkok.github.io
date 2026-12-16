@@ -1,0 +1,7 @@
+---
+import CaseStudy from "../../../components/CaseStudy.astro";
+import { getCasePaths } from "../../../content/paths";
+export function getStaticPaths() { return getCasePaths(); }
+const { project } = Astro.props;
+---
+<CaseStudy locale="tr" project={project} />

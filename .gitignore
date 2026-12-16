@@ -1,0 +1,9 @@
+/node_modules/
+/.astro/
+/dist/
+/.review/
+/playwright-report/
+/test-results/
+/.private/
+/.env*
+*Master-CV*
