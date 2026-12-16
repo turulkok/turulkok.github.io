@@ -1,0 +1,19 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import Site from "../layouts/Site.astro";
+import { en, tr } from "../content/copy";
+---
+<Site locale="en" paths={{ en: "/", tr: "/tr/" }} title={en.notFound} error>
+  <div class="frame">
+    <main class="detail" id="main" tabindex="-1">
+      <p class="section-label">404</p>
+      <h1>{en.notFound}</h1>
+      <p>{en.notFoundBody}</p>
+      <p lang="tr">{tr.notFoundBody}</p>
+      <ul class="contact-links">
+        <li><a class="text-link" href="/"><ArrowLeft size={16} aria-hidden="true" />{en.home}</a></li>
+        <li><a class="text-link" href="/tr/" lang="tr">{tr.home}</a></li>
+      </ul>
+    </main>
+  </div>
+</Site>

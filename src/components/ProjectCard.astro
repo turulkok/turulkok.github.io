@@ -1,0 +1,32 @@
+---
+import { Image } from "astro:assets";
+import { ArrowUpRight, ArrowRight } from "@lucide/astro";
+import type { Locale } from "../content/copy";
+import { casePath, externalUrl, valueOf, type PublishedProject } from "../content/model";
+import { projectLabels } from "../content/project-labels";
+interface Props { locale: Locale; project: PublishedProject }
+const { locale, project } = Astro.props;
+const { title, summary } = project.description.value[locale];
+const visual = valueOf(project.visual);
+const category = valueOf(project.category)?.[locale];
+const researchLabel = valueOf(project.researchContext)?.label[locale];
+const live = valueOf(project.live);
+const sites = valueOf(project.sites) ?? [];
+const labels = projectLabels[locale];
+const path = casePath(locale, project.slug);
+---
+<article class="work-row">
+  {visual && <Image src={visual.image} alt={visual.alt[locale]} widths={[400, 760]} sizes="(max-width: 700px) 90vw, 700px" />}
+  <div class="work-meta">
+    {project.access && <span class="work-status">{labels.access[project.access]}</span>}
+    {(researchLabel || category) && <span>{researchLabel ?? category}</span>}
+  </div>
+  <h3><a class="work-title" href={path}>{title}<ArrowRight size={17} aria-hidden="true" /></a></h3>
+  <p>{summary}</p>
+  {live && <a class="work-action text-link" href={externalUrl(live)} aria-label={`${project.access === "team-demo" ? labels.demo : labels.platform} · ${title}`}>
+    {project.access === "team-demo" ? labels.demo : labels.platform}<ArrowUpRight size={15} aria-hidden="true" />
+  </a>}
+  {sites.length > 0 && <a class="work-action text-link" href={path + "#live-sites"} aria-label={`${labels.sites} · ${title}`}>
+    {labels.sites}<ArrowRight size={15} aria-hidden="true" />
+  </a>}
+</article>

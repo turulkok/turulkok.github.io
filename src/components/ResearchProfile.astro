@@ -1,0 +1,33 @@
+---
+import { ArrowRight } from "@lucide/astro";
+import type { Locale } from "../content/copy";
+import { education, research } from "../content/public";
+import { casePath, type PublishedProject } from "../content/model";
+
+interface Props { locale: Locale; entries: PublishedProject[]; hasContact: boolean }
+const { locale, entries, hasContact } = Astro.props;
+const studies = education.filter((entry) => entry.approved);
+const references = research.cases.filter(({slug}) => entries.some((entry) => entry.slug === slug));
+---
+<section id="research" class="research-profile" aria-labelledby="research-title">
+  <h2 id="research-title" class="section-label">{research.title[locale]}</h2>
+  <p>{research.introduction[locale]}</p>
+  <p>{research.availability[locale]}</p>
+  {references.length > 0 && <ul class="research-links" role="list">
+    {references.map(({slug, label}) => <li><a class="text-link" href={casePath(locale, slug)}>
+      {label[locale]}<ArrowRight size={16} aria-hidden="true" />
+    </a></li>)}
+  </ul>}
+  {hasContact && <a class="text-link" href="#contact">{research.contactAction[locale]}<ArrowRight size={16} aria-hidden="true" /></a>}
+  {studies.length > 0 && <section id="education" class="education" aria-labelledby="education-title">
+    <h3 id="education-title" class="section-label">{research.education[locale]}</h3>
+    {studies.map(({value}) => <article class="role-row education-row">
+      <p class="role-date">{value.period[locale]}</p>
+      <div>
+        <h4>{value.title[locale]}</h4>
+        <p>{value.institution[locale]} · {value.detail[locale]}</p>
+        {value.distinction && <p class="education-distinction">{value.distinction[locale]}</p>}
+      </div>
+    </article>)}
+  </section>}
+</section>

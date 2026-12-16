@@ -1,0 +1,10 @@
+---
+import type { Locale } from "../content/copy";
+import { copy } from "../content/copy";
+interface Props { locale: Locale; paths: Record<Locale, string> }
+const { locale, paths } = Astro.props;
+---
+<nav class="language" aria-label={copy[locale].language}>
+  <a lang="en" hreflang="en" href={paths.en} aria-current={locale === "en" ? "page" : undefined}>EN</a>
+  <a lang="tr" hreflang="tr" href={paths.tr} aria-current={locale === "tr" ? "page" : undefined}>TR</a>
+</nav>

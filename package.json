@@ -1,0 +1,40 @@
+{
+  "name": "tugrul-sahin-kok-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "lint": "eslint .",
+    "build": "astro build",
+    "build:review": "astro build --mode review",
+    "preview": "astro preview",
+    "preview:review": "node scripts/serve-output.mjs review",
+    "test": "npm run build && npm run build:review && playwright test",
+    "audit:build": "node scripts/audit-build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@lucide/astro": "1.93.0",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.2",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

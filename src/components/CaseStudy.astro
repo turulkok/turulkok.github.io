@@ -1,0 +1,98 @@
+﻿---
+import { Image } from "astro:assets";
+import { ArrowLeft, ArrowUpRight } from "@lucide/astro";
+import Site from "../layouts/Site.astro";
+import Language from "./Language.astro";
+import Architecture from "./Architecture.astro";
+import { copy, name, type Locale } from "../content/copy";
+import { casePath, externalUrl, home, valueOf, type PublishedProject } from "../content/model";
+import { projectLabels } from "../content/project-labels";
+
+interface Props { locale: Locale; project: PublishedProject }
+const { locale, project } = Astro.props;
+const t = copy[locale];
+const labels = projectLabels[locale];
+const paths = { en: casePath("en", project.slug), tr: casePath("tr", project.slug) };
+const text = project.description.value[locale];
+const category = valueOf(project.category)?.[locale];
+const researchContext = valueOf(project.researchContext);
+const reference = valueOf(project.reference);
+const image = valueOf(project.visual);
+const logo = valueOf(project.logo);
+const client = valueOf(project.client);
+const outcome = valueOf(project.outcome)?.[locale];
+const architecture = valueOf(project.architecture)?.[locale];
+const diagram = valueOf(project.diagram);
+const highlights = valueOf(project.highlights)?.[locale] ?? [];
+const sites = valueOf(project.sites) ?? [];
+const tags = valueOf(project.technologies)?.[locale] ?? [];
+const live = valueOf(project.live);
+const source = valueOf(project.source);
+const liveLabel = project.access === "team-demo" ? labels.demo : project.access === "live-platform" ? labels.platform : labels.visit;
+---
+<Site locale={locale} paths={paths} title={text.title} description={text.summary} reference={reference} researchLabel={researchContext?.label[locale]}>
+  <div class="frame">
+    <header class="topline">
+      <a href={home(locale)} class="wordmark"><img src="/favicon.svg" alt="" width="34" height="34" /> {name}</a>
+      <Language locale={locale} paths={paths} />
+    </header>
+    <main class="detail" id="main" tabindex="-1">
+      <a class="text-link case-back" href={home(locale) + "#work"}><ArrowLeft size={16} aria-hidden="true" />{t.back}</a>
+      <header class="case-intro">
+        <div class="work-meta">
+          {project.access && <span class="work-status">{labels.access[project.access]}</span>}
+          {category && <span>{category}</span>}
+        </div>
+        <h1>{text.title}</h1>
+        <p class="lead">{text.summary}</p>
+        {researchContext && <div class="case-research">
+          <p class="work-status">{researchContext.label[locale]}</p>
+          <p>{researchContext.program[locale]} · {labels.supportPeriod} {researchContext.period}</p>
+        </div>}
+        {client && <p>{client}</p>}
+        {logo && <Image src={logo.image} alt={logo.alt[locale]} width={120} />}
+        <div class="case-actions">
+          {live && <a class="primary" href={externalUrl(live)}>{liveLabel}<ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {sites.length > 0 && <a class="primary" href="#live-sites">{labels.sites}<ArrowUpRight size={17} aria-hidden="true" /></a>}
+          {source && <a class="text-link" href={externalUrl(source)}>{t.source}<ArrowUpRight size={17} aria-hidden="true" /></a>}
+        </div>
+      </header>
+      {image && <figure><Image src={image.image} alt={image.alt[locale]} widths={[380, 760]} sizes="(max-width: 800px) 90vw, 760px" /></figure>}
+      {[[t.problem, text.problem], [t.solution, text.solution], [t.contribution, text.contribution]].map(([heading, body]) =>
+        <section><h2>{heading}</h2><p>{body}</p></section>)}
+      {reference && <section id="research-reference" aria-labelledby="reference-title">
+        <h2 id="reference-title">{labels.reference}</h2>
+        <p>{reference.author}. <cite lang="en">{reference.title}</cite>. {reference.institution}, <time datetime={reference.date}>{reference.dateLabel[locale]}</time>.</p>
+        {reference.authorNote && <p>{reference.authorNote[locale]}</p>}
+        {reference.url && <a class="text-link reference-link" href={externalUrl(reference.url)}>{labels.readPaper}<ArrowUpRight size={16} aria-hidden="true" /></a>}
+      </section>}
+      {highlights.length > 0 && <section>
+        <h2>{labels.highlights}</h2>
+        <ul class="case-highlights">{highlights.map((item) => <li>{item}</li>)}</ul>
+      </section>}
+      {(architecture || diagram) && <section id="architecture">
+        <h2 id="architecture-title">{labels.architecture}</h2>
+        {architecture && <p>{architecture}</p>}
+        {diagram && <Architecture locale={locale} diagram={diagram} />}
+      </section>}
+      {sites.length > 0 && <section id="live-sites">
+        <h2>{labels.sites}</h2>
+        <div class="site-entries">
+          {sites.map((site) => <article>
+            <h3>{site.title[locale]}</h3>
+            {site.summary && <p>{site.summary[locale]}</p>}
+            {site.technologies && <ul class="tags" aria-label={labels.stack}>{site.technologies.map((tag) => <li>{tag}</li>)}</ul>}
+            <a class="text-link" href={externalUrl(site.url)} aria-label={`${labels.visit} · ${site.title[locale]}`}>
+              {labels.visit}<ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </article>)}
+        </div>
+      </section>}
+      {tags.length > 0 && <section><h2>{labels.stack}</h2>
+        <ul class="tags">{tags.map((tag) => <li>{tag}</li>)}</ul>
+      </section>}
+      {outcome && <section><h2>{labels.evidence}</h2><p>{outcome}</p></section>}
+      <footer><span>{name}</span><a href={home(locale) + "#work"}>{t.back} ↑</a></footer>
+    </main>
+  </div>
+</Site>
